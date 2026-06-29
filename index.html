@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบงานจัดซื้อจัดจ้าง - บจก. โชนัน ยูนิเทค (ประเทศไทย)</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- External Libraries (CDNs) -->
+    <!-- 1. ApexCharts: Interactive premium dashboards -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <!-- 2. SheetJS: Client-side Excel & CSV parsing and creation -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- 3. html2pdf.js: High-fidelity Thai-compatible PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- 4. Lucide Icons: Clean svg vector icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">S</div>
+            <div class="logo-text">
+                <h2>SHONAN UNITEC</h2>
+                <p>(THAILAND) CO., LTD.</p>
+            </div>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <a href="#" class="menu-item active" data-menu="dashboard">
+                <i class="lucide-layout-dashboard"></i> แดชบอร์ดวิเคราะห์ผล
+            </a>
+            <a href="#" class="menu-item" data-menu="compare">
+                <i class="lucide-calculator"></i> เปรียบเทียบราคาสินค้า
+            </a>
+            <a href="#" class="menu-item" data-menu="database">
+                <i class="lucide-database"></i> ฐานข้อมูลซัพพลายเออร์
+            </a>
+            <a href="#" class="menu-item" data-menu="pr">
+                <i class="lucide-file-text"></i> ใบขอซื้อ PR (ฝ่ายผลิต)
+            </a>
+            <a href="#" class="menu-item" data-menu="po">
+                <i class="lucide-layers"></i> ใบสั่งซื้อ PO (จัดซื้อ)
+            </a>
+            <a href="#" class="menu-item" data-menu="tracking">
+                <i class="lucide-truck"></i> ติดตามสินค้า & แจ้งเคลม
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-quick-profile">
+                <div class="avatar" id="avatarText">SC</div>
+                <div class="user-info-brief">
+                    <div class="name" id="userNameBrief">นายสมชาย ดีงาม</div>
+                    <div class="role" id="userRoleBrief">พนักงานจัดซื้อ</div>
+                </div>
+            </div>
+            
+            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">
+                ทดสอบด้วยบทบาทพนักงานอื่น:
+            </div>
+            <div class="role-switch-container">
+                <select id="roleSelect" class="role-select form-control-block">
+                    <!-- Loaded dynamically in app.js -->
+                </select>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <main class="main-content">
+        <header class="header">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button class="toggle-sidebar" id="toggleSidebarBtn">
+                    <i class="lucide-menu"></i>
+                </button>
+                <div class="page-title">
+                    <h1 id="pageTitleText">ระบบจัดการซื้อสินค้าของโรงงานอุตสาหกรรม</h1>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <button class="theme-toggle" id="themeToggleBtn" title="สลับโหมดการทำงาน">
+                    <i class="lucide-moon"></i>
+                </button>
+                <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">
+                    บริษัท โชนัน ยูนิเทค (ประเทศไทย) จำกัด
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Body -->
+        <div class="content-body" id="contentBody">
+            <!-- Rendered dynamically by app.js -->
+        </div>
+    </main>
+
+    <!-- Modal: Access Denied Alert -->
+    <div id="permissionModal" class="modal-overlay">
+        <div class="modal">
+            <form id="permissionRequestForm">
+                <div class="modal-header" style="border-bottom-color: rgba(239, 68, 68, 0.2);">
+                    <h3 class="modal-title" style="color: var(--danger); display:flex; align-items:center; gap:8px;">
+                        <i class="lucide-shield-alert"></i> ระบบความปลอดภัยทางข้อมูล
+                    </h3>
+                    <button type="button" class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="custom-alert custom-alert-danger" id="deniedMessage">
+                        User นี้ไม่ได้รับอนุญาตใช้งานเมนูนี้
+                    </div>
+                    <div class="form-group" style="margin-top:16px;">
+                        <label>เหตุผลในการขอสิทธิ์เข้าใช้งานระบบ (ส่งคำขอผ่านฝ่ายจัดซื้อ)</label>
+                        <textarea id="reqReason" required class="form-control-block" rows="3" placeholder="ระบุความจำเป็น เช่น ต้องการขอตรวจสอบราคาอะไหล่เครื่องจักร"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel-btn">ยกเลิก</button>
+                    <button type="submit" class="btn btn-danger">ส่งคำขอเข้าใช้งานเมนู</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core App Logic -->
+    <script src="app.js"></script>
+    
+    <!-- Render Lucide SVGs -->
+    <script>
+        // Trigger lucide creation initially and when DOM modifications occur
+        lucide.createIcons();
+        
+        // Setup observer to auto create icons when new HTML content is injected
+        const observer = new MutationObserver(() => {
+            lucide.createIcons();
+        });
+        observer.observe(document.getElementById('contentBody'), { childList: true, subtree: true });
+    </script>
+</body>
+</html>
